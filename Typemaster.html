@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TypeMaster</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #111; color: #fff; }
+  #game { max-width: 700px; margin: 40px auto; background: #222; padding: 20px; border-radius: 10px; }
+  #textDisplay { background: #000; padding: 10px; border-radius: 5px; text-align: left; min-height: 100px; line-height: 1.5; }
+  textarea { width: 100%; height: 120px; font-size: 16px; margin-top: 10px; border-radius: 5px; border: none; padding: 10px; }
+  #timer { font-size: 24px; color: #0ff; }
+  .correct { color: #0f0; }
+  .wrong { color: #f00; text-decoration: underline; }
+  button { padding: 10px 20px; font-size: 16px; margin-top: 10px; border: none; border-radius: 5px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div id="game">
+    <h1>TypeMaster </h1>
+    <p>Try to type the paragraph before time runs out!</p>
+    <p>Time Left: <span id="timer">100</span>s</p>
+    <div id="textDisplay"></div>
+    <textarea id="input" placeholder="Start typing here..."></textarea>
+    <button id="restart">Restart</button>
+  </div>
+<script>
+const paragraphs = [
+  "Typing practice improves both accuracy and speed. The key to mastering typing is consistency. Everyday, take a few minutes to practice your finger placement and focus on hitting each key with precision. As you type more, your muscle memory improves, making the process natural and effortless.",
+  "Technology continues to evolve rapidly, changing how we communicate and work. Typing efficiently allows you to keep up with this fast-paced world. Whether writing essays, coding programs, or chatting with friends, good typing skills make everything easier and faster.",
+  "Learning to type correctly is similar to learning to play a musical instrument. It takes patience, rhythm, and continuous effort. At first, you might feel slow or make many mistakes, but over time your fingers will glide across the keyboard with confidence and ease.",
+  "Effective communication is essential in the modern age. The ability to type quickly and accurately saves time and boosts productivity. With every practice session, you build habits that make writing effortless and efficient, turning thoughts into words instantly."
+  ];
+
+let timeLeft = 100;
+let timer = null;
+let currentText = '';
+let started = false;
+
+const textDisplay = document.getElementById('textDisplay');
+const input = document.getElementById('input');
+const timerEl = document.getElementById('timer');
+const restartBtn = document.getElementById('restart');
+
+function startGame() {
+  const randomText = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+  currentText = randomText;
+  textDisplay.innerHTML = randomText.split('').map(ch => `<span>${ch}</span>`).join('');
+  input.value = '';
+  resetTimer();
+  input.disabled = false;
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  timeLeft = 100;
+  timerEl.textContent = timeLeft;
+  started = false;
+}
+
+input.addEventListener('input', () => {
+  if (!started) {
+    started = true;
+    timer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame(false);
+    }, 1000);
+  }
+
+  const arrayText = textDisplay.querySelectorAll('span');
+  const arrayValue = input.value.split('');
+  let correct = true;
+
+  arrayText.forEach((charSpan, index) => {
+    const char = arrayValue[index];
+    if (char == null) {
+      charSpan.classList.remove('correct', 'wrong');
+      correct = false;
+    } else if (char === charSpan.textContent) {
+      charSpan.classList.add('correct');
+      charSpan.classList.remove('wrong');
+    } else {
+      if (!charSpan.classList.contains('wrong')) timeLeft = Math.max(0, timeLeft - 5);
+      charSpan.classList.add('wrong');
+      charSpan.classList.remove('correct');
+      correct = false;
+    }
+  });
+
+  if (correct && input.value.length === currentText.length) endGame(true);
+});
+
+function endGame(completed) {
+  clearInterval(timer);
+  input.disabled = true;
+  if (completed) {
+    alert(`You finished the paragraph! Time left: ${timeLeft}s`);
+  } else {
+    alert(`Time's up! Try again.`);
+  }
+}
+
+restartBtn.addEventListener('click', () => {
+  startGame();
+});
+
+startGame();
+</script>
+</body>
+</html>
